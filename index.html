@@ -3,146 +3,143 @@
 <html lang="nb">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport"
+      content="width=device-width, initial-scale=1.0">
 <title>Norsk Buddy</title>
 
 <style>
-* { box-sizing: border-box; }
-
+* {
+  box-sizing: border-box;
+}
 body {
   margin: 0;
   font-family: Arial, sans-serif;
   background: #eef3f8;
   color: #173451;
 }
-
 .app {
   max-width: 480px;
   margin: auto;
   padding: 24px 20px;
 }
-
 header {
   text-align: center;
-  padding: 24px 0;
-}
-
-.flag { font-size: 46px; }
-h1 { font-size: 34px; margin: 12px 0 6px; }
-h2 { font-size: 21px; margin: 20px 0; }
-
-.subtitle {
-  color: #62758a;
-  font-size: 16px;
-}
-
-.menu-button {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  width: 100%;
-  padding: 18px;
-  margin-bottom: 12px;
-  background: white;
-  border: 1px solid #dce5ef;
-  border-radius: 16px;
-  color: #173451;
-  text-align: left;
-  cursor: pointer;
-  box-shadow: 0 3px 8px #17345108;
-}
-
-.menu-button:hover { background: #e0ebf7; }
-.menu-icon { font-size: 28px; }
-.menu-text { flex: 1; }
-.menu-title { font-size: 17px; font-weight: bold; }
-
-.menu-description {
-  font-size: 13px;
-  color: #62758a;
-  margin-top: 5px;
-}
-
-.arrow { font-size: 23px; }
-
-footer {
-  text-align: center;
-  color: #62758a;
-  font-size: 13px;
   padding: 20px 0;
 }
-
-#exercise {
-  display: none;
+.flag {
+  font-size: 46px;
+}
+h1 {
+  font-size: 34px;
+  margin: 12px 0 6px;
+}
+.subtitle {
+  color: #52677c;
+  line-height: 1.5;
+}
+h2 {
   text-align: center;
 }
-
-.buddy {
-  font-size: 80px;
-  margin: 30px 0 15px;
+button, input {
+  font: inherit;
 }
-
-.mic {
-  width: 110px;
-  height: 110px;
-  border-radius: 50%;
-  border: none;
-  background: #174b80;
-  color: white;
-  font-size: 44px;
+button {
   cursor: pointer;
-  box-shadow: 0 5px 20px #174b8033;
+  border: none;
+  border-radius: 14px;
+  padding: 17px;
+  width: 100%;
+  margin: 6px 0;
+  font-weight: bold;
 }
-
-.mic.listening {
-  background: #21865b;
-  animation: pulse 1.5s infinite;
-}
-
-@keyframes pulse {
-  50% { box-shadow: 0 0 0 15px #21865b22; }
-}
-
 button:disabled {
-  opacity: 0.5;
+  opacity: 0.45;
   cursor: default;
 }
-
-.controls {
-  display: flex;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-top: 25px;
+.primary {
+  background: #174b80;
+  color: white;
 }
-
-.control {
+.secondary {
   background: white;
-  border: 1px solid #174b80;
+  color: #173451;
+}
+.menu-button {
+  background: white;
+  color: #173451;
+  text-align: left;
+  min-height: 70px;
+  font-size: 18px;
+  box-shadow: 0 2px 6px #0000000c;
+}
+input {
+  width: 100%;
+  padding: 16px;
+  border: 1px solid #b5c5d5;
   border-radius: 12px;
-  padding: 13px 18px;
-  color: #174b80;
-  font-size: 15px;
-  cursor: pointer;
+  margin: 12px 0;
+  font-size: 18px;
 }
-
-#status {
-  color: #62758a;
-  min-height: 48px;
+.panel {
+  background: white;
+  padding: 20px;
+  border-radius: 18px;
+  margin: 12px 0;
+}
+.center {
+  text-align: center;
+}
+.hidden {
+  display: none !important;
+}
+.mic {
+  width: 132px;
+  height: 132px;
+  border-radius: 50%;
+  background: #174b80;
+  color: white;
+  font-size: 52px;
+  margin: 35px auto 20px;
+  box-shadow: 0 0 0 14px #cbdced,
+              0 0 0 27px #dce8f4;
+}
+.mic.listening {
+  background: #c93443;
+  animation: pulse 1.4s infinite;
+}
+@keyframes pulse {
+  50% {
+    box-shadow: 0 0 0 22px #efb9bf,
+                0 0 0 34px #f6dce0;
+  }
+}
+.status {
+  font-size: 23px;
+  font-weight: bold;
+  min-height: 32px;
+  margin: 20px 0 8px;
+}
+.hint {
+  color: #52677c;
+  min-height: 44px;
   line-height: 1.5;
 }
-
-#progress {
-  color: #62758a;
-  font-size: 14px;
-  margin: 15px 0;
+.timer {
+  background: white;
+  padding: 16px;
+  border-radius: 12px;
+  margin: 20px 0;
+  font-variant-numeric: tabular-nums;
 }
-
-.notice {
+.error {
+  color: #a12635;
+  line-height: 1.5;
+}
+footer {
+  text-align: center;
   font-size: 12px;
-  line-height: 1.5;
-  color: #62758a;
-  margin-top: 25px;
+  color: #708399;
+  margin-top: 30px;
 }
 </style>
 </head>
@@ -153,373 +150,589 @@ button:disabled {
 <header>
   <div class="flag">🇳🇴</div>
   <h1>Norsk Buddy</h1>
-  <div class="subtitle">Din personlige norsktrener</div>
+  <div class="subtitle">
+    Din personlige norsktrener
+  </div>
 </header>
 
-<main id="menu">
-<h2>Hva vil du gjøre i dag?</h2>
-
-<button class="menu-button" onclick="start(0)">
-  <span class="menu-icon">💬</span>
-  <span class="menu-text">
-    <span class="menu-title">Snakk med meg</span>
-    <div class="menu-description">Øv på å snakke norsk</div>
-  </span>
-  <span class="arrow">›</span>
-</button>
-
-<button class="menu-button" onclick="start(1)">
-  <span class="menu-icon">🎧</span>
-  <span class="menu-text">
-    <span class="menu-title">Lytt og forstå</span>
-    <div class="menu-description">Tren på lytteforståelse</div>
-  </span>
-  <span class="arrow">›</span>
-</button>
-
-<button class="menu-button" onclick="start(2)">
-  <span class="menu-icon">🎭</span>
-  <span class="menu-text">
-    <span class="menu-title">Rollespill</span>
-    <div class="menu-description">Øv på hverdagssituasjoner</div>
-  </span>
-  <span class="arrow">›</span>
-</button>
-
-<button class="menu-button" onclick="start(3)">
-  <span class="menu-icon">💡</span>
-  <span class="menu-text">
-    <span class="menu-title">Ord og uttrykk</span>
-    <div class="menu-description">Lær nye ord og uttrykk</div>
-  </span>
-  <span class="arrow">›</span>
-</button>
-
-<button class="menu-button" onclick="start(4)">
-  <span class="menu-icon">🎮</span>
-  <span class="menu-text">
-    <span class="menu-title">Spill og utfordringer</span>
-    <div class="menu-description">Lær norsk mens du har det gøy</div>
-  </span>
-  <span class="arrow">›</span>
-</button>
-
-<button class="menu-button" onclick="start(5)">
-  <span class="menu-icon">🎲</span>
-  <span class="menu-text">
-    <span class="menu-title">Overrask meg</span>
-    <div class="menu-description">Prøv noe nytt!</div>
-  </span>
-  <span class="arrow">›</span>
-</button>
-
-</main>
-
-<section id="exercise">
-  <h2 id="exercise-title"></h2>
-  <div class="buddy">🎧</div>
-  <div id="progress"></div>
-  <p id="status" role="status" aria-live="polite">
-    Trykk for å begynne
-  </p>
-
-  <button id="mic" class="mic"
-    onclick="mainAction()" aria-label="Start">▶</button>
-
-  <div class="controls">
-    <button id="repeat" class="control"
-      onclick="repeatQuestion()">🔊 Gjenta</button>
-    <button class="control"
-      onclick="finish()">■ Avslutt</button>
+<section id="loginScreen">
+  <div class="panel">
+    <h2>Velkommen!</h2>
+    <p>Skriv inn tilgangskoden din.</p>
+    <input id="pilotInput"
+           type="password"
+           placeholder="Tilgangskode"
+           autocomplete="off">
+    <button class="primary" onclick="login()">
+      Kom i gang
+    </button>
+    <p class="error" id="loginError"></p>
   </div>
-
-  <div class="controls">
-    <button class="control"
-      onclick="goBack()">← Tilbake</button>
-  </div>
-
-  <p class="notice">
-    Testversjon. Nettleserens taletjeneste kan
-    behandle lyd på nettet. Ikke del personlige
-    opplysninger.
-  </p>
 </section>
 
-<footer>
-  A1–B1 · Norsk bokmål<br><br>
-  Norsk Buddy · Pilotversjon 0.2
-</footer>
+<section id="menuScreen" class="hidden">
+  <h2>Hva vil du gjøre?</h2>
+
+  <button class="menu-button"
+          onclick="startConversation()">
+    💬 Snakk med meg
+  </button>
+
+  <button class="menu-button"
+          onclick="comingSoon()">
+    🎧 Lytt og forstå
+  </button>
+
+  <button class="menu-button"
+          onclick="comingSoon()">
+    🎭 Rollespill
+  </button>
+
+  <button class="menu-button"
+          onclick="comingSoon()">
+    📚 Ord og uttrykk
+  </button>
+
+  <button class="menu-button"
+          onclick="comingSoon()">
+    🎮 Spill og utfordringer
+  </button>
+
+  <button class="menu-button"
+          onclick="comingSoon()">
+    🎁 Overrask meg
+  </button>
+
+  <button class="secondary" onclick="logout()">
+    Logg ut
+  </button>
+</section>
+
+<section id="chatScreen" class="hidden center">
+
+  <h2>Snakk med meg</h2>
+
+  <button id="micButton"
+          class="mic"
+          aria-label="Start eller stopp mikrofon"
+          onclick="listen()"
+          disabled>
+    🎙️
+  </button>
+
+  <div id="status" class="status">
+    Vent litt ...
+  </div>
+
+  <div id="hint" class="hint"
+       aria-live="polite"></div>
+
+  <div class="timer">
+    ⏱️ Tid igjen:
+    <strong id="timeLeft">15:00</strong>
+  </div>
+
+  <button id="finishButton"
+          class="primary"
+          onclick="finishConversation()">
+    Avslutt og få tilbakemelding
+  </button>
+
+  <button class="secondary"
+          onclick="backToMenu()">
+    ← Tilbake til menyen
+  </button>
+
+</section>
+
+<footer>Norsk Buddy · Pilot 0.6</footer>
 
 </div>
 
 <script>
-const exercises = [
-  "Snakk med meg",
-  "Lytt og forstå",
-  "Rollespill",
-  "Ord og uttrykk",
-  "Spill og utfordringer",
-  "Overrask meg"
-];
+const API_URL =
+  "https://norsk-buddy-api.zwaaike.workers.dev/";
 
-const questions = [
-  "Hei! Så hyggelig å snakke med deg. Hvordan har du det i dag?",
-  "Hva liker du å gjøre på fritiden?",
-  "Hva liker du å spise?",
-  "Hva gjorde du i går?",
-  "Hva skal du gjøre i morgen?"
-];
+const MAX_MINUTES = 15;
+const MAX_REQUESTS = 30;
 
-const greetings = [
-  "",
-  "Hei! Nå skal vi øve på å lytte og forstå norsk.",
-  "Hei! Tenk deg at du er på en kafé i Norge.",
-  "Hei! I dag skal vi lære noen nye norske ord og uttrykk.",
-  "Hei! Er du klar for en morsom utfordring?",
-  "Hei! Er du klar for en overraskelse?"
-];
+const SpeechRecognition =
+  window.SpeechRecognition ||
+  window.webkitSpeechRecognition;
 
-const Recognition = window.SpeechRecognition ||
-                    window.webkitSpeechRecognition;
-
-const mic = document.getElementById("mic");
-const status = document.getElementById("status");
-const repeat = document.getElementById("repeat");
-const progress = document.getElementById("progress");
-
-let selected = 0;
-let questionIndex = 0;
-let answerCount = 0;
-let state = "ready";
+let pilotCode = "";
+let history = [];
 let recognition = null;
-let lastQuestion = "";
-let session = 0;
+let listening = false;
+let busy = false;
+let active = false;
+let finishing = false;
+let requestCount = 0;
+let timer = null;
+let deadline = 0;
+let sessionId = 0;
+let pendingRequest = null;
 
-function stopAudio() {
-  session++;
-  if (recognition) {
-    const old = recognition;
-    recognition = null;
-    old.abort();
-  }
-  if ("speechSynthesis" in window) {
-    speechSynthesis.cancel();
-  }
+const el = id => document.getElementById(id);
+
+function showScreen(id) {
+  ["loginScreen", "menuScreen", "chatScreen"]
+    .forEach(screen => {
+      el(screen).classList.toggle(
+        "hidden", screen !== id
+      );
+    });
 }
 
-function setState(next, message) {
-  state = next;
-  status.textContent = message;
-  mic.classList.toggle("listening", next === "listening");
-  mic.disabled = next === "speaking" || next === "done";
-  repeat.disabled = next !== "answer" || !lastQuestion;
-
-  if (next === "ready") {
-    mic.textContent = "▶";
-    mic.setAttribute("aria-label", "Start");
-  } else if (next === "answer") {
-    mic.textContent = "🎤";
-    mic.setAttribute("aria-label", "Snakk");
-  } else if (next === "listening") {
-    mic.textContent = "■";
-    mic.setAttribute("aria-label", "Stopp opptak");
-  } else if (next === "speaking") {
-    mic.textContent = "🔊";
-  } else {
-    mic.textContent = "✓";
-  }
+function setStatus(status, hint = "") {
+  el("status").textContent = status;
+  el("hint").textContent = hint;
 }
 
-function speak(text, callback) {
-  const token = ++session;
+function updateButtons() {
+  el("micButton").disabled =
+    !active || busy || finishing;
 
-  if (!("speechSynthesis" in window)) {
-    setState("ready", "Lyd støttes ikke.");
+  el("finishButton").disabled =
+    !active || busy || finishing;
+}
+
+function login() {
+  pilotCode = el("pilotInput").value.trim();
+
+  if (!pilotCode) {
+    el("loginError").textContent =
+      "Skriv inn tilgangskoden.";
     return;
   }
 
-  speechSynthesis.cancel();
+  el("pilotInput").value = "";
+  el("loginError").textContent = "";
+  showScreen("menuScreen");
+}
 
-  const voice = speechSynthesis.getVoices()
-    .find(v => /^(nb|no)(-|_|$)/i.test(v.lang));
+function logout() {
+  stopSession();
+  pilotCode = "";
+  showScreen("loginScreen");
+}
 
-  if (!voice) {
-    setState("ready", "Ingen norsk stemme tilgjengelig.");
-    return;
-  }
+function speak(text, language = "nb") {
+  return new Promise(resolve => {
 
-  const utterance = new SpeechSynthesisUtterance(text);
-  utterance.lang = "nb-NO";
-  utterance.voice = voice;
-  utterance.rate = 0.85;
-
-  setState("speaking", "Norsk Buddy snakker ...");
-
-  utterance.onend = function() {
-    if (token === session && callback) callback();
-  };
-
-  utterance.onerror = function() {
-    if (token === session) {
-      setState("ready", "Lydfeil. Prøv igjen.");
+    if (!window.speechSynthesis) {
+      resolve(false);
+      return;
     }
-  };
 
-  speechSynthesis.speak(utterance);
-}
+    const utterance =
+      new SpeechSynthesisUtterance(text);
 
-function start(index) {
-  stopAudio();
-  selected = index;
-  questionIndex = 0;
-  answerCount = 0;
-  lastQuestion = "";
+    utterance.lang =
+      language === "nl" ? "nl-NL" : "nb-NO";
 
-  document.getElementById("menu").style.display = "none";
-  document.getElementById("exercise").style.display = "block";
-  document.getElementById("exercise-title").textContent =
-    exercises[index];
+    utterance.rate =
+      language === "nl" ? 0.95 : 0.88;
 
-  progress.textContent = index === 0
-    ? "Prøvesamtale · 5 spørsmål"
-    : "Lydtest · Kommer snart";
+    const voices =
+      speechSynthesis.getVoices();
 
-  setState("ready", "Trykk for å begynne");
-}
+    const prefix =
+      language === "nl" ? "nl" : "nb";
 
-function askQuestion(prefix = "") {
-  lastQuestion = questions[questionIndex];
+    const voice = voices.find(v =>
+      v.lang.toLowerCase().startsWith(prefix)
+    ) || (
+      language === "nb"
+        ? voices.find(v =>
+            v.lang.toLowerCase().startsWith("no"))
+        : null
+    );
 
-  progress.textContent =
-    "Spørsmål " + (questionIndex + 1) + " av 5";
+    if (voice) utterance.voice = voice;
 
-  speak(prefix + lastQuestion, function() {
-    setState("answer", "Trykk på mikrofonen og svar");
+    let settled = false;
+
+    const complete = result => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(watchdog);
+      resolve(result);
+    };
+
+    const watchdog = setTimeout(() => {
+      speechSynthesis.cancel();
+      complete(false);
+    }, 90000);
+
+    utterance.onend = () => complete(true);
+    utterance.onerror = () => complete(false);
+
+    speechSynthesis.speak(utterance);
   });
 }
 
-function mainAction() {
-  if (state === "ready") {
-    if (selected === 0) {
-      askQuestion();
-    } else {
-      speak(greetings[selected], function() {
-        setState("ready", "Lydtest ferdig.");
+function comingSoon() {
+  alert("Denne øvelsen kommer snart!");
+}
+
+async function startConversation() {
+
+  stopSession();
+
+  if (!SpeechRecognition) {
+    alert(
+      "Spraakherkenning is niet beschikbaar " +
+      "in deze browser. Probeer Chrome op " +
+      "Android of Safari op iPhone."
+    );
+    return;
+  }
+
+  active = true;
+  finishing = false;
+  history = [];
+  requestCount = 0;
+  deadline = Date.now() + MAX_MINUTES * 60000;
+
+  showScreen("chatScreen");
+
+  el("timeLeft").textContent = "15:00";
+
+  timer = setInterval(updateTimer, 1000);
+
+  await askBuddy("start");
+}
+
+function updateTimer() {
+  if (!active) return;
+
+  const seconds = Math.max(
+    0,
+    Math.ceil((deadline - Date.now()) / 1000)
+  );
+
+  const minutes = Math.floor(seconds / 60);
+  const rest = seconds % 60;
+
+  el("timeLeft").textContent =
+    String(minutes).padStart(2, "0") + ":" +
+    String(rest).padStart(2, "0");
+
+  if (seconds === 0 && !busy && !finishing) {
+    finishConversation();
+  }
+}
+
+async function askBuddy(action, message = "") {
+
+  if (!active || busy) return;
+
+  if (action !== "finish" &&
+      requestCount >= MAX_REQUESTS - 1) {
+    await finishConversation();
+    return;
+  }
+
+  if (requestCount >= MAX_REQUESTS) {
+    endConversation();
+    return;
+  }
+
+  const currentSession = sessionId;
+
+  busy = true;
+  requestCount++;
+  updateButtons();
+
+  setStatus(
+    "Buddy tenker ...",
+    "Vent litt."
+  );
+
+  const controller = new AbortController();
+  pendingRequest = controller;
+
+  const timeout = setTimeout(
+    () => controller.abort(), 35000
+  );
+
+  try {
+
+    const response = await fetch(API_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer " + pilotCode
+      },
+      body: JSON.stringify({
+        action: action,
+        message: message,
+        history: history.slice(-8)
+      }),
+      signal: controller.signal
+    });
+
+    const data = await response.json();
+
+    if (currentSession !== sessionId) return;
+
+    if (response.status === 401) {
+      logout();
+      el("loginError").textContent =
+        "Feil tilgangskode. Prøv igjen.";
+      return;
+    }
+
+    if (response.status === 429) {
+      setStatus(
+        "Bruksgrensen er nådd",
+        "Prøv igjen senere."
+      );
+      endConversation(false);
+      return;
+    }
+
+    if (!response.ok || !data.reply) {
+      throw new Error("AI request failed");
+    }
+
+    if (action === "chat") {
+      history.push({
+        role: "user",
+        content: message.slice(0, 350)
       });
     }
-  } else if (state === "answer") {
-    listen();
-  } else if (state === "listening" && recognition) {
-    recognition.stop();
+
+    history.push({
+      role: "assistant",
+      content: data.reply.slice(0, 350)
+    });
+
+    history = history.slice(-8);
+
+    setStatus(
+      "Buddy snakker ...",
+      "Lytt godt."
+    );
+
+    const spoken = await speak(
+      data.reply,
+      data.language || "nb"
+    );
+
+    if (currentSession !== sessionId) return;
+
+    if (!spoken) {
+      setStatus(
+        "Lydfeil",
+        "Kontroller lydinnstillingene."
+      );
+      if (action === "finish") {
+        endConversation(false);
+      }
+      return;
+    }
+
+    if (action === "finish") {
+      endConversation();
+      return;
+    }
+
+    setStatus(
+      "Din tur!",
+      "Trykk på mikrofonen og snakk."
+    );
+
+  } catch (error) {
+
+    if (currentSession !== sessionId) return;
+
+    setStatus(
+      "Noe gikk galt",
+      "Prøv igjen eller gå tilbake til menyen."
+    );
+
+    if (action === "finish") {
+      endConversation(false);
+    }
+
+  } finally {
+
+    clearTimeout(timeout);
+
+    if (currentSession === sessionId) {
+      pendingRequest = null;
+      busy = false;
+      updateButtons();
+    }
   }
 }
 
 function listen() {
-  if (!Recognition) {
-    setState("answer",
-      "Talegjenkjenning støttes ikke i denne nettleseren.");
+
+  if (!active || busy || finishing) return;
+
+  if (listening && recognition) {
+    recognition.stop();
     return;
   }
 
-  const r = new Recognition();
-  recognition = r;
+  if (Date.now() >= deadline) {
+    finishConversation();
+    return;
+  }
 
-  r.lang = "nb-NO";
-  r.continuous = false;
-  r.interimResults = false;
-  r.maxAlternatives = 1;
+  const currentSession = sessionId;
 
-  let received = false;
+  recognition = new SpeechRecognition();
+
+  recognition.lang = "nb-NO";
+  recognition.continuous = false;
+  recognition.interimResults = false;
+  recognition.maxAlternatives = 1;
+
+  let transcript = "";
   let failed = false;
 
-  r.onstart = function() {
-    if (recognition === r) {
-      setState("listening", "Jeg lytter ...");
+  recognition.onstart = () => {
+
+    if (currentSession !== sessionId) return;
+
+    listening = true;
+    el("micButton").classList.add("listening");
+
+    setStatus(
+      "Jeg lytter ...",
+      "Snakk norsk."
+    );
+  };
+
+  recognition.onresult = event => {
+    transcript =
+      event.results[0][0].transcript.trim();
+  };
+
+  recognition.onerror = event => {
+
+    if (currentSession !== sessionId) return;
+
+    failed = true;
+
+    if (event.error === "not-allowed") {
+      setStatus(
+        "Mikrofonen er blokkert",
+        "Tillat mikrofonen i nettleseren."
+      );
+    } else {
+      setStatus(
+        "Jeg hørte deg ikke",
+        "Prøv igjen."
+      );
     }
   };
 
-  r.onresult = function(event) {
-    if (recognition !== r) return;
+  recognition.onend = () => {
 
-    const answer =
-      event.results[0][0].transcript.trim();
+    if (currentSession !== sessionId) return;
 
-    received = answer.length > 0;
-  };
-
-  r.onerror = function(event) {
-    if (recognition !== r) return;
-    failed = true;
-
-    const messages = {
-      "not-allowed": "Gi tilgang til mikrofonen.",
-      "no-speech": "Jeg hørte ingenting. Prøv igjen.",
-      "network": "Nettverksfeil. Prøv igjen.",
-      "audio-capture": "Fant ingen mikrofon."
-    };
-
-    setState("answer",
-      messages[event.error] || "Prøv igjen.");
-  };
-
-  r.onend = function() {
-    if (recognition !== r) return;
+    listening = false;
     recognition = null;
 
-    if (failed) return;
+    el("micButton")
+      .classList.remove("listening");
 
-    if (received) {
-      answerCount++;
-      questionIndex++;
+    if (!active || finishing) return;
 
-      if (questionIndex >= questions.length) {
-        finish();
-      } else {
-        askQuestion("Takk for svaret! ");
-      }
-    } else {
-      setState("answer",
-        "Jeg hørte ingenting. Prøv igjen.");
+    if (transcript && !failed) {
+      askBuddy("chat", transcript.slice(0, 400));
+    } else if (!failed) {
+      setStatus(
+        "Din tur!",
+        "Trykk og prøv igjen."
+      );
     }
   };
 
   try {
-    setState("listening", "Starter mikrofonen ...");
-    r.start();
-  } catch (error) {
-    recognition = null;
-    setState("answer", "Kunne ikke starte mikrofonen.");
+    recognition.start();
+  } catch {
+    setStatus(
+      "Mikrofonfeil",
+      "Prøv igjen."
+    );
   }
 }
 
-function repeatQuestion() {
-  if (state !== "answer" || !lastQuestion) return;
+async function finishConversation() {
 
-  speak(lastQuestion, function() {
-    setState("answer", "Trykk på mikrofonen og svar");
-  });
+  if (!active || busy || finishing) return;
+
+  finishing = true;
+
+  if (recognition) {
+    recognition.abort();
+    recognition = null;
+  }
+
+  listening = false;
+
+  el("micButton")
+    .classList.remove("listening");
+
+  clearInterval(timer);
+
+  await askBuddy("finish");
 }
 
-function finish() {
-  stopAudio();
+function endConversation(showMessage = true) {
 
-  const message = selected === 0
-    ? "Takk for samtalen! Du svarte på " +
-      answerCount + " spørsmål. Vi snakkes!"
-    : "Takk for i dag! Vi snakkes!";
+  stopSession();
 
-  speak(message, function() {
-    setState("done", "Øvelsen er ferdig.");
-  });
+  if (showMessage) {
+    setStatus(
+      "Bra jobbet!",
+      "Takk for samtalen."
+    );
+  }
 }
 
-function goBack() {
-  stopAudio();
-  document.getElementById("exercise").style.display = "none";
-  document.getElementById("menu").style.display = "block";
-  setState("ready", "Trykk for å begynne");
+function stopSession() {
+
+  sessionId++;
+  active = false;
+  busy = false;
+  finishing = false;
+  listening = false;
+
+  clearInterval(timer);
+
+  if (pendingRequest) {
+    pendingRequest.abort();
+    pendingRequest = null;
+  }
+
+  if (recognition) {
+    recognition.abort();
+    recognition = null;
+  }
+
+  if (window.speechSynthesis) {
+    speechSynthesis.cancel();
+  }
+
+  history = [];
+
+  el("micButton")
+    .classList.remove("listening");
+
+  updateButtons();
+}
+
+function backToMenu() {
+  stopSession();
+  showScreen("menuScreen");
 }
 </script>
-
 </body>
 </html>
