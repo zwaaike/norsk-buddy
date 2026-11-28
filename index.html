@@ -1,0 +1,286 @@
+
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Norsk Buddy</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #eef3f8;
+  color: #173451;
+}
+.app {
+  max-width: 480px;
+  margin: auto;
+  padding: 24px 20px;
+}
+header {
+  text-align: center;
+  padding: 24px 0;
+}
+.flag {
+  font-size: 46px;
+}
+h1 {
+  font-size: 34px;
+  margin: 12px 0 6px;
+}
+.subtitle {
+  color: #62758a;
+  font-size: 16px;
+}
+h2 {
+  font-size: 21px;
+  margin: 20px 0;
+}
+.menu-button {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  padding: 18px;
+  margin-bottom: 12px;
+  background: white;
+  border: 1px solid #dce5ef;
+  border-radius: 16px;
+  color: #173451;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: 0 3px 8px #17345108;
+}
+.menu-button:hover {
+  background: #e0ebf7;
+}
+.menu-icon {
+  font-size: 28px;
+}
+.menu-text {
+  flex: 1;
+}
+.menu-title {
+  font-size: 17px;
+  font-weight: bold;
+}
+.menu-description {
+  font-size: 13px;
+  color: #62758a;
+  margin-top: 5px;
+}
+.arrow {
+  font-size: 23px;
+}
+footer {
+  text-align: center;
+  color: #62758a;
+  font-size: 13px;
+  padding: 20px 0;
+}
+#exercise {
+  display: none;
+  text-align: center;
+}
+.buddy {
+  font-size: 80px;
+  margin: 35px 0 20px;
+}
+.mic {
+  width: 110px;
+  height: 110px;
+  border-radius: 50%;
+  border: none;
+  background: #174b80;
+  color: white;
+  font-size: 44px;
+  cursor: pointer;
+  box-shadow: 0 5px 20px #174b8033;
+}
+.back {
+  background: transparent;
+  border: 1px solid #174b80;
+  border-radius: 12px;
+  padding: 12px 24px;
+  color: #174b80;
+  cursor: pointer;
+  margin-top: 35px;
+}
+#status {
+  color: #62758a;
+  min-height: 48px;
+  line-height: 1.5;
+}
+</style>
+</head>
+
+<body>
+<div class="app">
+
+<header>
+  <div class="flag">🇳🇴</div>
+  <h1>Norsk Buddy</h1>
+  <div class="subtitle">Din personlige norsktrener</div>
+</header>
+
+<main id="menu">
+
+<h2>Hva vil du gjøre i dag?</h2>
+
+<button class="menu-button" onclick="start(0)">
+  <span class="menu-icon">💬</span>
+  <span class="menu-text">
+    <span class="menu-title">Snakk med meg</span>
+    <div class="menu-description">Øv på å snakke norsk</div>
+  </span>
+  <span class="arrow">›</span>
+</button>
+
+<button class="menu-button" onclick="start(1)">
+  <span class="menu-icon">🎧</span>
+  <span class="menu-text">
+    <span class="menu-title">Lytt og forstå</span>
+    <div class="menu-description">Tren på lytteforståelse</div>
+  </span>
+  <span class="arrow">›</span>
+</button>
+
+<button class="menu-button" onclick="start(2)">
+  <span class="menu-icon">🎭</span>
+  <span class="menu-text">
+    <span class="menu-title">Rollespill</span>
+    <div class="menu-description">Øv på hverdagssituasjoner</div>
+  </span>
+  <span class="arrow">›</span>
+</button>
+
+<button class="menu-button" onclick="start(3)">
+  <span class="menu-icon">💡</span>
+  <span class="menu-text">
+    <span class="menu-title">Ord og uttrykk</span>
+    <div class="menu-description">Lær nye ord og uttrykk</div>
+  </span>
+  <span class="arrow">›</span>
+</button>
+
+<button class="menu-button" onclick="start(4)">
+  <span class="menu-icon">🎮</span>
+  <span class="menu-text">
+    <span class="menu-title">Spill og utfordringer</span>
+    <div class="menu-description">Lær norsk mens du har det gøy</div>
+  </span>
+  <span class="arrow">›</span>
+</button>
+
+<button class="menu-button" onclick="start(5)">
+  <span class="menu-icon">🎲</span>
+  <span class="menu-text">
+    <span class="menu-title">Overrask meg</span>
+    <div class="menu-description">Prøv noe nytt!</div>
+  </span>
+  <span class="arrow">›</span>
+</button>
+
+</main>
+
+<section id="exercise">
+  <h2 id="exercise-title"></h2>
+  <div class="buddy">🎧</div>
+  <p id="status">Trykk for å høre Norsk Buddy</p>
+  <button class="mic" onclick="speak()" aria-label="Spill av lyd">🔊</button>
+  <div>
+    <button class="back" onclick="goBack()">← Tilbake</button>
+  </div>
+</section>
+
+<footer>
+  A1–B1 · Norsk bokmål<br><br>
+  Norsk Buddy · Pilotversjon 0.1
+</footer>
+
+</div>
+
+<script>
+const exercises = [
+  "Snakk med meg",
+  "Lytt og forstå",
+  "Rollespill",
+  "Ord og uttrykk",
+  "Spill og utfordringer",
+  "Overrask meg"
+];
+
+const greetings = [
+  "Hei! Så hyggelig å snakke med deg. Hvordan har du det i dag?",
+  "Hei! Nå skal vi øve på å lytte og forstå norsk.",
+  "Hei! Tenk deg at du er på en kafé i Norge.",
+  "Hei! I dag skal vi lære noen nye norske ord og uttrykk.",
+  "Hei! Er du klar for en morsom utfordring?",
+  "Hei! Er du klar for en overraskelse?"
+];
+
+let selected = 0;
+
+function start(index) {
+  selected = index;
+  document.getElementById("menu").style.display = "none";
+  document.getElementById("exercise").style.display = "block";
+  document.getElementById("exercise-title").textContent = exercises[index];
+  document.getElementById("status").textContent =
+    "Trykk for å høre Norsk Buddy";
+}
+
+function speak() {
+  const status = document.getElementById("status");
+
+  if (!("speechSynthesis" in window)) {
+    status.textContent = "Lyd støttes ikke i denne nettleseren.";
+    return;
+  }
+
+  const voices = speechSynthesis.getVoices();
+  const voice = voices.find(v => /^(nb|no)(-|_|$)/i.test(v.lang));
+
+  if (!voice) {
+    status.textContent =
+      "Ingen norsk stemme tilgjengelig. Dette er en lydtest.";
+    return;
+  }
+
+  speechSynthesis.cancel();
+
+  const speech = new SpeechSynthesisUtterance(greetings[selected]);
+  speech.lang = "nb-NO";
+  speech.voice = voice;
+  speech.rate = 0.85;
+
+  speech.onstart = function() {
+    status.textContent = "Norsk Buddy snakker...";
+  };
+
+  speech.onend = function() {
+    status.textContent = "Lydtest ferdig.";
+  };
+
+  speech.onerror = function() {
+    status.textContent = "Kunne ikke spille av lyd.";
+  };
+
+  speechSynthesis.speak(speech);
+}
+
+function goBack() {
+  if ("speechSynthesis" in window) {
+    speechSynthesis.cancel();
+  }
+  document.getElementById("exercise").style.display = "none";
+  document.getElementById("menu").style.display = "block";
+}
+</script>
+
+</body>
+</html>
