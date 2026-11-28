@@ -7,39 +7,35 @@
 <title>Norsk Buddy</title>
 
 <style>
-* {
-  box-sizing: border-box;
-}
+* { box-sizing: border-box; }
+
 body {
   margin: 0;
   font-family: Arial, sans-serif;
   background: #eef3f8;
   color: #173451;
 }
+
 .app {
   max-width: 480px;
   margin: auto;
   padding: 24px 20px;
 }
+
 header {
   text-align: center;
   padding: 24px 0;
 }
-.flag {
-  font-size: 46px;
-}
-h1 {
-  font-size: 34px;
-  margin: 12px 0 6px;
-}
+
+.flag { font-size: 46px; }
+h1 { font-size: 34px; margin: 12px 0 6px; }
+h2 { font-size: 21px; margin: 20px 0; }
+
 .subtitle {
   color: #62758a;
   font-size: 16px;
 }
-h2 {
-  font-size: 21px;
-  margin: 20px 0;
-}
+
 .menu-button {
   display: flex;
   align-items: center;
@@ -55,41 +51,37 @@ h2 {
   cursor: pointer;
   box-shadow: 0 3px 8px #17345108;
 }
-.menu-button:hover {
-  background: #e0ebf7;
-}
-.menu-icon {
-  font-size: 28px;
-}
-.menu-text {
-  flex: 1;
-}
-.menu-title {
-  font-size: 17px;
-  font-weight: bold;
-}
+
+.menu-button:hover { background: #e0ebf7; }
+.menu-icon { font-size: 28px; }
+.menu-text { flex: 1; }
+.menu-title { font-size: 17px; font-weight: bold; }
+
 .menu-description {
   font-size: 13px;
   color: #62758a;
   margin-top: 5px;
 }
-.arrow {
-  font-size: 23px;
-}
+
+.arrow { font-size: 23px; }
+
 footer {
   text-align: center;
   color: #62758a;
   font-size: 13px;
   padding: 20px 0;
 }
+
 #exercise {
   display: none;
   text-align: center;
 }
+
 .buddy {
   font-size: 80px;
-  margin: 35px 0 20px;
+  margin: 30px 0 15px;
 }
+
 .mic {
   width: 110px;
   height: 110px;
@@ -101,19 +93,56 @@ footer {
   cursor: pointer;
   box-shadow: 0 5px 20px #174b8033;
 }
-.back {
-  background: transparent;
+
+.mic.listening {
+  background: #21865b;
+  animation: pulse 1.5s infinite;
+}
+
+@keyframes pulse {
+  50% { box-shadow: 0 0 0 15px #21865b22; }
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.controls {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 25px;
+}
+
+.control {
+  background: white;
   border: 1px solid #174b80;
   border-radius: 12px;
-  padding: 12px 24px;
+  padding: 13px 18px;
   color: #174b80;
+  font-size: 15px;
   cursor: pointer;
-  margin-top: 35px;
 }
+
 #status {
   color: #62758a;
   min-height: 48px;
   line-height: 1.5;
+}
+
+#progress {
+  color: #62758a;
+  font-size: 14px;
+  margin: 15px 0;
+}
+
+.notice {
+  font-size: 12px;
+  line-height: 1.5;
+  color: #62758a;
+  margin-top: 25px;
 }
 </style>
 </head>
@@ -128,7 +157,6 @@ footer {
 </header>
 
 <main id="menu">
-
 <h2>Hva vil du gjøre i dag?</h2>
 
 <button class="menu-button" onclick="start(0)">
@@ -190,16 +218,36 @@ footer {
 <section id="exercise">
   <h2 id="exercise-title"></h2>
   <div class="buddy">🎧</div>
-  <p id="status">Trykk for å høre Norsk Buddy</p>
-  <button class="mic" onclick="speak()" aria-label="Spill av lyd">🔊</button>
-  <div>
-    <button class="back" onclick="goBack()">← Tilbake</button>
+  <div id="progress"></div>
+  <p id="status" role="status" aria-live="polite">
+    Trykk for å begynne
+  </p>
+
+  <button id="mic" class="mic"
+    onclick="mainAction()" aria-label="Start">▶</button>
+
+  <div class="controls">
+    <button id="repeat" class="control"
+      onclick="repeatQuestion()">🔊 Gjenta</button>
+    <button class="control"
+      onclick="finish()">■ Avslutt</button>
   </div>
+
+  <div class="controls">
+    <button class="control"
+      onclick="goBack()">← Tilbake</button>
+  </div>
+
+  <p class="notice">
+    Testversjon. Nettleserens taletjeneste kan
+    behandle lyd på nettet. Ikke del personlige
+    opplysninger.
+  </p>
 </section>
 
 <footer>
   A1–B1 · Norsk bokmål<br><br>
-  Norsk Buddy · Pilotversjon 0.1
+  Norsk Buddy · Pilotversjon 0.2
 </footer>
 
 </div>
@@ -214,8 +262,16 @@ const exercises = [
   "Overrask meg"
 ];
 
-const greetings = [
+const questions = [
   "Hei! Så hyggelig å snakke med deg. Hvordan har du det i dag?",
+  "Hva liker du å gjøre på fritiden?",
+  "Hva liker du å spise?",
+  "Hva gjorde du i går?",
+  "Hva skal du gjøre i morgen?"
+];
+
+const greetings = [
+  "",
   "Hei! Nå skal vi øve på å lytte og forstå norsk.",
   "Hei! Tenk deg at du er på en kafé i Norge.",
   "Hei! I dag skal vi lære noen nye norske ord og uttrykk.",
@@ -223,62 +279,245 @@ const greetings = [
   "Hei! Er du klar for en overraskelse?"
 ];
 
-let selected = 0;
+const Recognition = window.SpeechRecognition ||
+                    window.webkitSpeechRecognition;
 
-function start(index) {
-  selected = index;
-  document.getElementById("menu").style.display = "none";
-  document.getElementById("exercise").style.display = "block";
-  document.getElementById("exercise-title").textContent = exercises[index];
-  document.getElementById("status").textContent =
-    "Trykk for å høre Norsk Buddy";
+const mic = document.getElementById("mic");
+const status = document.getElementById("status");
+const repeat = document.getElementById("repeat");
+const progress = document.getElementById("progress");
+
+let selected = 0;
+let questionIndex = 0;
+let answerCount = 0;
+let state = "ready";
+let recognition = null;
+let lastQuestion = "";
+let session = 0;
+
+function stopAudio() {
+  session++;
+  if (recognition) {
+    const old = recognition;
+    recognition = null;
+    old.abort();
+  }
+  if ("speechSynthesis" in window) {
+    speechSynthesis.cancel();
+  }
 }
 
-function speak() {
-  const status = document.getElementById("status");
+function setState(next, message) {
+  state = next;
+  status.textContent = message;
+  mic.classList.toggle("listening", next === "listening");
+  mic.disabled = next === "speaking" || next === "done";
+  repeat.disabled = next !== "answer" || !lastQuestion;
+
+  if (next === "ready") {
+    mic.textContent = "▶";
+    mic.setAttribute("aria-label", "Start");
+  } else if (next === "answer") {
+    mic.textContent = "🎤";
+    mic.setAttribute("aria-label", "Snakk");
+  } else if (next === "listening") {
+    mic.textContent = "■";
+    mic.setAttribute("aria-label", "Stopp opptak");
+  } else if (next === "speaking") {
+    mic.textContent = "🔊";
+  } else {
+    mic.textContent = "✓";
+  }
+}
+
+function speak(text, callback) {
+  const token = ++session;
 
   if (!("speechSynthesis" in window)) {
-    status.textContent = "Lyd støttes ikke i denne nettleseren.";
-    return;
-  }
-
-  const voices = speechSynthesis.getVoices();
-  const voice = voices.find(v => /^(nb|no)(-|_|$)/i.test(v.lang));
-
-  if (!voice) {
-    status.textContent =
-      "Ingen norsk stemme tilgjengelig. Dette er en lydtest.";
+    setState("ready", "Lyd støttes ikke.");
     return;
   }
 
   speechSynthesis.cancel();
 
-  const speech = new SpeechSynthesisUtterance(greetings[selected]);
-  speech.lang = "nb-NO";
-  speech.voice = voice;
-  speech.rate = 0.85;
+  const voice = speechSynthesis.getVoices()
+    .find(v => /^(nb|no)(-|_|$)/i.test(v.lang));
 
-  speech.onstart = function() {
-    status.textContent = "Norsk Buddy snakker...";
+  if (!voice) {
+    setState("ready", "Ingen norsk stemme tilgjengelig.");
+    return;
+  }
+
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.lang = "nb-NO";
+  utterance.voice = voice;
+  utterance.rate = 0.85;
+
+  setState("speaking", "Norsk Buddy snakker ...");
+
+  utterance.onend = function() {
+    if (token === session && callback) callback();
   };
 
-  speech.onend = function() {
-    status.textContent = "Lydtest ferdig.";
+  utterance.onerror = function() {
+    if (token === session) {
+      setState("ready", "Lydfeil. Prøv igjen.");
+    }
   };
 
-  speech.onerror = function() {
-    status.textContent = "Kunne ikke spille av lyd.";
+  speechSynthesis.speak(utterance);
+}
+
+function start(index) {
+  stopAudio();
+  selected = index;
+  questionIndex = 0;
+  answerCount = 0;
+  lastQuestion = "";
+
+  document.getElementById("menu").style.display = "none";
+  document.getElementById("exercise").style.display = "block";
+  document.getElementById("exercise-title").textContent =
+    exercises[index];
+
+  progress.textContent = index === 0
+    ? "Prøvesamtale · 5 spørsmål"
+    : "Lydtest · Kommer snart";
+
+  setState("ready", "Trykk for å begynne");
+}
+
+function askQuestion(prefix = "") {
+  lastQuestion = questions[questionIndex];
+
+  progress.textContent =
+    "Spørsmål " + (questionIndex + 1) + " av 5";
+
+  speak(prefix + lastQuestion, function() {
+    setState("answer", "Trykk på mikrofonen og svar");
+  });
+}
+
+function mainAction() {
+  if (state === "ready") {
+    if (selected === 0) {
+      askQuestion();
+    } else {
+      speak(greetings[selected], function() {
+        setState("ready", "Lydtest ferdig.");
+      });
+    }
+  } else if (state === "answer") {
+    listen();
+  } else if (state === "listening" && recognition) {
+    recognition.stop();
+  }
+}
+
+function listen() {
+  if (!Recognition) {
+    setState("answer",
+      "Talegjenkjenning støttes ikke i denne nettleseren.");
+    return;
+  }
+
+  const r = new Recognition();
+  recognition = r;
+
+  r.lang = "nb-NO";
+  r.continuous = false;
+  r.interimResults = false;
+  r.maxAlternatives = 1;
+
+  let received = false;
+  let failed = false;
+
+  r.onstart = function() {
+    if (recognition === r) {
+      setState("listening", "Jeg lytter ...");
+    }
   };
 
-  speechSynthesis.speak(speech);
+  r.onresult = function(event) {
+    if (recognition !== r) return;
+
+    const answer =
+      event.results[0][0].transcript.trim();
+
+    received = answer.length > 0;
+  };
+
+  r.onerror = function(event) {
+    if (recognition !== r) return;
+    failed = true;
+
+    const messages = {
+      "not-allowed": "Gi tilgang til mikrofonen.",
+      "no-speech": "Jeg hørte ingenting. Prøv igjen.",
+      "network": "Nettverksfeil. Prøv igjen.",
+      "audio-capture": "Fant ingen mikrofon."
+    };
+
+    setState("answer",
+      messages[event.error] || "Prøv igjen.");
+  };
+
+  r.onend = function() {
+    if (recognition !== r) return;
+    recognition = null;
+
+    if (failed) return;
+
+    if (received) {
+      answerCount++;
+      questionIndex++;
+
+      if (questionIndex >= questions.length) {
+        finish();
+      } else {
+        askQuestion("Takk for svaret! ");
+      }
+    } else {
+      setState("answer",
+        "Jeg hørte ingenting. Prøv igjen.");
+    }
+  };
+
+  try {
+    setState("listening", "Starter mikrofonen ...");
+    r.start();
+  } catch (error) {
+    recognition = null;
+    setState("answer", "Kunne ikke starte mikrofonen.");
+  }
+}
+
+function repeatQuestion() {
+  if (state !== "answer" || !lastQuestion) return;
+
+  speak(lastQuestion, function() {
+    setState("answer", "Trykk på mikrofonen og svar");
+  });
+}
+
+function finish() {
+  stopAudio();
+
+  const message = selected === 0
+    ? "Takk for samtalen! Du svarte på " +
+      answerCount + " spørsmål. Vi snakkes!"
+    : "Takk for i dag! Vi snakkes!";
+
+  speak(message, function() {
+    setState("done", "Øvelsen er ferdig.");
+  });
 }
 
 function goBack() {
-  if ("speechSynthesis" in window) {
-    speechSynthesis.cancel();
-  }
+  stopAudio();
   document.getElementById("exercise").style.display = "none";
   document.getElementById("menu").style.display = "block";
+  setState("ready", "Trykk for å begynne");
 }
 </script>
 
