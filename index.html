@@ -245,7 +245,7 @@ footer {
 
 </section>
 
-<footer>Norsk Buddy · Pilot 0.6</footer>
+<footer>Norsk Buddy · Pilot 0.6.1</footer>
 
 </div>
 
@@ -372,6 +372,45 @@ function speak(text, language = "nb") {
   });
 }
 
+
+async function speakFeedback(text) {
+
+  const parts = text.split(
+    /(\[NB\][\s\S]*?\[\/NB\])/g
+  );
+
+  const currentSession = sessionId;
+
+  for (const part of parts) {
+
+    if (currentSession !== sessionId) {
+      return false;
+    }
+
+    if (!part.trim()) continue;
+
+    const isNorwegian =
+      part.startsWith("[NB]");
+
+    const cleanText = part
+      .replace(/\[\/?NB\]/g, "")
+      .trim();
+
+    if (!cleanText) continue;
+
+    const spoken = await speak(
+      cleanText,
+      isNorwegian ? "nb" : "nl"
+    );
+
+    if (!spoken) return false;
+  }
+
+  return true;
+}
+
+
+      
 function comingSoon() {
   alert("Denne øvelsen kommer snart!");
 }
@@ -516,10 +555,14 @@ async function askBuddy(action, message = "") {
       "Lytt godt."
     );
 
-    const spoken = await speak(
+
+const spoken = action === "finish"
+  ? await speakFeedback(data.reply)
+  : await speak(
       data.reply,
       data.language || "nb"
     );
+
 
     if (currentSession !== sessionId) return;
 
