@@ -333,7 +333,7 @@ footer {
 
 </section>
 
-<footer>Norsk Buddy · Pilot 0.7.1</footer>
+<footer>Norsk Buddy · Pilot 0.7.2</footer>
 
 </div>
 
@@ -430,8 +430,14 @@ function speak(text, language = "nb", rate = null) {
       return;
     }
 
-    const utterance =
-      new SpeechSynthesisUtterance(text);
+const cleanText = text
+  .replace(/\[\s*\/?\s*(NB|NO|NL)\s*\]/gi, "")
+  .replace(/[*_`#]/g, "")
+  .replace(/\s+/g, " ")
+  .trim();
+
+const utterance =
+  new SpeechSynthesisUtterance(cleanText);
 
     utterance.lang =
       language === "nl" ? "nl-NL" : "nb-NO";
@@ -454,7 +460,16 @@ utterance.rate =
         : null
     );
 
-    if (voice) utterance.voice = voice;
+const preferredDutchVoice = voices.find(v =>
+  v.lang.toLowerCase() === "nl-nl" &&
+  v.name.toLowerCase().includes("google")
+);
+
+if (language === "nl" && preferredDutchVoice) {
+  utterance.voice = preferredDutchVoice;
+} else if (voice) {
+  utterance.voice = voice;
+}
 
     let settled = false;
 
