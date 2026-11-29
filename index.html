@@ -179,7 +179,7 @@ footer {
   </button>
 
   <button class="menu-button"
-          onclick="comingSoon()">
+          onclick="openListeningMenu()">
     🎧 Lytt og forstå
   </button>
 
@@ -208,6 +208,94 @@ footer {
   </button>
 </section>
 
+<section id="listeningMenuScreen" class="hidden">
+
+  <h2>🎧 Lytt og forstå</h2>
+
+  <div class="panel center">
+    <p>Lytt til en historie og svar på tre spørsmål.</p>
+    <p><strong>Velg ditt nivå:</strong></p>
+  </div>
+
+  <button class="menu-button"
+          onclick="startListening('A1')">
+    A1 – Nybegynner
+    <br>
+    <small>Korte og enkle historier</small>
+  </button>
+
+  <button class="menu-button"
+          onclick="startListening('A2')">
+    A2 – Litt øvet
+    <br>
+    <small>Historier med flere detaljer</small>
+  </button>
+
+  <button class="menu-button"
+          onclick="startListening('B1')">
+    B1 – Viderekommen
+    <br>
+    <small>Lengre og mer utfordrende historier</small>
+  </button>
+
+  <button class="secondary"
+          onclick="backToMenu()">
+    ← Tilbake til menyen
+  </button>
+
+</section>
+
+<section id="listeningScreen" class="hidden center">
+
+  <h2>🎧 Lytt og forstå</h2>
+
+  <div class="panel">
+    <strong id="listeningLevel">A1</strong>
+    <p id="listeningProgress">Lyttehistorie</p>
+  </div>
+
+  <div id="listeningStatus" class="status"
+       aria-live="polite">
+    Vent litt ...
+  </div>
+
+  <div id="listeningHint" class="hint"></div>
+
+  <button id="replayButton"
+          class="secondary"
+          onclick="replayStory()"
+          disabled>
+    🔊 Hør historien en gang til
+  </button>
+
+  <button id="questionButton"
+          class="primary"
+          onclick="nextListeningQuestion()"
+          disabled>
+    Jeg er klar for spørsmål
+  </button>
+
+  <button id="listeningMicButton"
+          class="mic hidden"
+          aria-label="Svar på norsk"
+          onclick="listenAnswer()"
+          disabled>
+    🎙️
+  </button>
+
+  <button id="listeningFinishButton"
+          class="primary hidden"
+          onclick="finishListening()">
+    Få tilbakemelding
+  </button>
+
+  <button class="secondary"
+          onclick="backToMenu()">
+    ← Tilbake til menyen
+  </button>
+
+</section>
+      
 <section id="chatScreen" class="hidden center">
 
   <h2>Snakk med meg</h2>
@@ -245,7 +333,7 @@ footer {
 
 </section>
 
-<footer>Norsk Buddy · Pilot 0.6.1</footer>
+<footer>Norsk Buddy · Pilot 0.7</footer>
 
 </div>
 
@@ -273,10 +361,26 @@ let deadline = 0;
 let sessionId = 0;
 let pendingRequest = null;
 
+const LISTENING_QUESTIONS = 3;
+
+let listeningLevel = "A1";
+let listeningStory = "";
+let listeningHistory = [];
+let listeningQuestion = 0;
+let listeningActive = false;
+let listeningBusy = false;
+let listeningPhase = "idle";
+      
 const el = id => document.getElementById(id);
 
 function showScreen(id) {
-  ["loginScreen", "menuScreen", "chatScreen"]
+[
+  "loginScreen",
+  "menuScreen",
+  "chatScreen",
+  "listeningMenuScreen",
+  "listeningScreen"
+]
     .forEach(screen => {
       el(screen).classList.toggle(
         "hidden", screen !== id
@@ -317,8 +421,9 @@ function logout() {
   showScreen("loginScreen");
 }
 
-function speak(text, language = "nb") {
-  return new Promise(resolve => {
+function speak(text, language = "nb", rate = null) {
+  const currentSession = sessionId;
+      return new Promise(resolve => {
 
     if (!window.speechSynthesis) {
       resolve(false);
@@ -331,8 +436,8 @@ function speak(text, language = "nb") {
     utterance.lang =
       language === "nl" ? "nl-NL" : "nb-NO";
 
-    utterance.rate =
-      language === "nl" ? 0.95 : 0.88;
+utterance.rate =
+  rate ?? (language === "nl" ? 0.95 : 0.88);
 
     const voices =
       speechSynthesis.getVoices();
@@ -360,10 +465,15 @@ function speak(text, language = "nb") {
       resolve(result);
     };
 
-    const watchdog = setTimeout(() => {
-      speechSynthesis.cancel();
-      complete(false);
-    }, 90000);
+const watchdog = setTimeout(() => {
+
+  if (currentSession === sessionId) {
+    speechSynthesis.cancel();
+  }
+
+  complete(false);
+
+}, 90000);
 
     utterance.onend = () => complete(true);
     utterance.onerror = () => complete(false);
@@ -409,7 +519,703 @@ async function speakFeedback(text) {
   return true;
 }
 
+async function askListeningBuddy(action, message = "") {
 
+  const currentSession = sessionId;
+  const controller = new AbortController();
+  pendingRequest = controller;
+
+  const timeout = setTimeout(
+    () => controller.abort(), 35000
+  );
+
+  try {
+
+    const response = await fetch(API_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer " + pilotCode
+      },
+      body: JSON.stringify({
+        mode: "listening",
+        level: listeningLevel,
+        action: action,
+        message: message,
+    history: listeningHistory.length > 0
+  ? [
+      listeningHistory[0],
+      ...listeningHistory.slice(1).slice(-7)
+    ]
+  : []
+      }),
+      signal: controller.signal
+    });
+
+    const data = await response.json();
+
+    if (currentSession !== sessionId) {
+      return null;
+    }
+
+    if (response.status === 401) {
+      logout();
+      el("loginError").textContent =
+        "Feil tilgangskode. Prøv igjen.";
+      return null;
+    }
+
+    if (response.status === 429) {
+      throw new Error("Bruksgrensen er nådd.");
+    }
+
+    if (!response.ok || !data.reply) {
+      throw new Error("Kunne ikke kontakte Buddy.");
+    }
+
+    return data.reply;
+
+  } finally {
+
+    clearTimeout(timeout);
+
+    if (pendingRequest === controller) {
+      pendingRequest = null;
+    }
+
+  }
+}
+
+async function startListening(level) {
+
+  stopSession();
+
+  listeningLevel = level;
+  listeningStory = "";
+  listeningHistory = [];
+  listeningQuestion = 0;
+  listeningActive = true;
+  listeningBusy = true;
+  listeningPhase = "story";
+
+el("replayButton").textContent =
+  "🔊 Hør historien en gang til";
+      
+  const currentSession = sessionId;
+
+  showScreen("listeningScreen");
+
+  el("listeningLevel").textContent = level;
+  el("listeningProgress").textContent =
+    "Lyttehistorie";
+
+  el("listeningStatus").textContent =
+    "Buddy lager en historie ...";
+
+  el("listeningHint").textContent =
+    "Vent litt.";
+
+  el("replayButton").disabled = true;
+  el("questionButton").disabled = true;
+
+  el("replayButton").classList.remove("hidden");
+  el("questionButton").classList.remove("hidden");
+
+  el("listeningMicButton").classList.add("hidden");
+  el("listeningFinishButton").classList.add("hidden");
+
+  try {
+
+    const story = await askListeningBuddy("start");
+
+    if (currentSession !== sessionId || !story) {
+      return;
+    }
+
+    listeningStory = story;
+
+    listeningHistory = [{
+      role: "assistant",
+      content: story
+    }];
+
+    listeningBusy = false;
+
+    await replayStory();
+
+  } catch (error) {
+
+    if (currentSession !== sessionId) return;
+
+    listeningBusy = false;
+
+    el("listeningStatus").textContent =
+      "Noe gikk galt";
+
+    el("listeningHint").textContent =
+      error.message;
+
+  }
+}
+
+async function replayStory() {
+
+  if (!listeningActive ||
+      listeningBusy ||
+      listening ||
+      recognition ||
+      !listeningStory) return;
+
+  const currentSession = sessionId;
+
+  listeningBusy = true;
+
+  el("replayButton").disabled = true;
+  el("questionButton").disabled = true;
+  el("listeningMicButton").disabled = true;
+  el("listeningFinishButton").disabled = true;
+
+  el("listeningStatus").textContent =
+    "Buddy snakker ...";
+
+  el("listeningHint").textContent =
+    "Lytt godt til historien.";
+
+  const rates = {
+    A1: 0.75,
+    A2: 0.85,
+    B1: 0.95
+  };
+
+  let spoken = await speak(
+    listeningStory,
+    "nb",
+    rates[listeningLevel]
+  );
+
+  if (currentSession !== sessionId) return;
+
+  if (spoken && listeningPhase === "answer") {
+
+    const lastReply =
+      listeningHistory[listeningHistory.length - 1];
+
+    if (lastReply &&
+        lastReply.role === "assistant") {
+
+      el("listeningHint").textContent =
+        "Lytt til spørsmålet.";
+
+      spoken = await speak(
+        lastReply.content,
+        "nb",
+        rates[listeningLevel]
+      );
+
+    }
+  }
+
+  if (currentSession !== sessionId) return;
+
+  listeningBusy = false;
+
+  el("replayButton").disabled = false;
+
+el("questionButton").disabled =
+  !spoken || listeningPhase !== "story";
+
+el("listeningMicButton").disabled =
+  !spoken || listeningPhase !== "answer";
+
+  el("listeningFinishButton").disabled =
+    listeningPhase !== "finished";
+
+  if (!spoken) {
+
+    el("listeningStatus").textContent =
+      "Lydfeil";
+
+    el("listeningHint").textContent =
+      "Kontroller lyden og prøv igjen.";
+
+  } else if (listeningPhase === "answer") {
+
+    el("listeningStatus").textContent =
+      "Din tur!";
+
+    el("listeningHint").textContent =
+      "Trykk på mikrofonen og svar på norsk.";
+
+  } else if (listeningPhase === "finished") {
+
+    el("listeningStatus").textContent =
+      "Bra jobbet!";
+
+    el("listeningHint").textContent =
+      "Du kan nå få tilbakemelding.";
+
+  } else {
+
+    el("listeningStatus").textContent =
+      "Er du klar?";
+
+    el("listeningHint").textContent =
+      "Du kan høre historien en gang til.";
+
+  }
+}
+
+async function nextListeningQuestion() {
+
+  if (!listeningActive ||
+      listeningBusy ||
+      listeningPhase !== "story") return;
+
+  const currentSession = sessionId;
+let spoken = false;
+  listeningBusy = true;
+
+  el("replayButton").disabled = true;
+  el("questionButton").disabled = true;
+
+  el("listeningStatus").textContent =
+    "Buddy tenker ...";
+
+  el("listeningHint").textContent =
+    "Vent litt.";
+
+  try {
+
+    const question = await askListeningBuddy(
+      "chat",
+      "Still det første spørsmålet om historien. " +
+      "Still bare ett spørsmål. Ikke gi svaret."
+    );
+
+    if (currentSession !== sessionId || !question) {
+      return;
+    }
+
+    listeningHistory.push({
+      role: "assistant",
+      content: question
+    });
+
+    listeningQuestion = 1;
+    listeningPhase = "answer";
+
+el("replayButton").textContent =
+  "🔊 Hør historien og spørsmålet igjen";
+        
+    el("listeningProgress").textContent =
+      "Spørsmål 1 av " + LISTENING_QUESTIONS;
+
+    el("questionButton").classList.add("hidden");
+    el("listeningMicButton").classList.remove("hidden");
+
+    el("listeningStatus").textContent =
+      "Buddy snakker ...";
+
+    el("listeningHint").textContent =
+      "Lytt til spørsmålet.";
+
+spoken = await speak(
+  question,
+  "nb",
+  { A1: 0.75, A2: 0.85, B1: 0.95 }[listeningLevel]
+);
+
+    if (currentSession !== sessionId) return;
+
+
+    el("listeningStatus").textContent =
+      spoken ? "Din tur!" : "Lydfeil";
+
+    el("listeningHint").textContent =
+      spoken
+        ? "Trykk på mikrofonen og svar på norsk."
+        : "Kontroller lyden. Gå tilbake til menyen hvis nødvendig.";
+
+  } catch (error) {
+
+    if (currentSession !== sessionId) return;
+
+    el("listeningStatus").textContent =
+      "Noe gikk galt";
+
+    el("listeningHint").textContent =
+      error.message;
+
+  } finally {
+
+    if (currentSession === sessionId) {
+
+      listeningBusy = false;
+
+      el("replayButton").disabled = false;
+
+      el("questionButton").disabled =
+        listeningPhase !== "story";
+
+el("listeningMicButton").disabled =
+  !spoken || listeningPhase !== "answer";
+
+    }
+  }
+}
+
+function listenAnswer() {
+
+  if (!listeningActive ||
+      listeningBusy ||
+      listeningPhase !== "answer") return;
+
+  if (recognition) {
+    recognition.stop();
+    return;
+  }
+
+  if (!SpeechRecognition) {
+    el("listeningStatus").textContent =
+      "Talegjenkjenning er ikke tilgjengelig.";
+    return;
+  }
+
+  const currentSession = sessionId;
+
+  recognition = new SpeechRecognition();
+
+  recognition.lang = "nb-NO";
+  recognition.continuous = false;
+  recognition.interimResults = false;
+  recognition.maxAlternatives = 1;
+
+  let transcript = "";
+  let failed = false;
+
+  el("replayButton").disabled = true;
+
+  recognition.onstart = () => {
+
+    if (currentSession !== sessionId) return;
+
+    listening = true;
+
+    el("listeningMicButton")
+      .classList.add("listening");
+
+    el("listeningStatus").textContent =
+      "Jeg lytter ...";
+
+    el("listeningHint").textContent =
+      "Svar på norsk.";
+  };
+
+  recognition.onresult = event => {
+
+    transcript =
+      event.results[0][0].transcript.trim();
+
+  };
+
+  recognition.onerror = event => {
+
+    if (currentSession !== sessionId) return;
+
+    failed = true;
+
+    el("listeningStatus").textContent =
+      event.error === "not-allowed"
+        ? "Mikrofonen er blokkert"
+        : "Jeg hørte deg ikke";
+
+    el("listeningHint").textContent =
+      event.error === "not-allowed"
+        ? "Tillat mikrofonen i nettleseren."
+        : "Prøv igjen.";
+
+  };
+
+  recognition.onend = () => {
+
+    if (currentSession !== sessionId) return;
+
+    listening = false;
+    recognition = null;
+
+    el("listeningMicButton")
+      .classList.remove("listening");
+
+    el("replayButton").disabled = false;
+
+    if (!listeningActive) return;
+
+    if (transcript && !failed) {
+
+      submitListeningAnswer(
+        transcript.slice(0, 400)
+      );
+
+    } else if (!failed) {
+
+      el("listeningStatus").textContent =
+        "Din tur!";
+
+      el("listeningHint").textContent =
+        "Trykk og prøv igjen.";
+
+    }
+  };
+
+  try {
+
+    recognition.start();
+
+  } catch {
+
+    recognition = null;
+    listening = false;
+
+    el("replayButton").disabled = false;
+
+    el("listeningStatus").textContent =
+      "Mikrofonfeil";
+
+    el("listeningHint").textContent =
+      "Prøv igjen.";
+
+  }
+}
+
+async function submitListeningAnswer(answer) {
+
+  if (!listeningActive ||
+      listeningBusy ||
+      listeningPhase !== "answer") return;
+
+  const currentSession = sessionId;
+let spoken = false;
+  listeningBusy = true;
+
+  el("listeningMicButton").disabled = true;
+  el("replayButton").disabled = true;
+
+  el("listeningStatus").textContent =
+    "Buddy tenker ...";
+
+  el("listeningHint").textContent =
+    "Vent litt.";
+
+  const lastQuestion =
+    listeningQuestion >= LISTENING_QUESTIONS;
+
+  const instruction =
+    "Elevens svar på spørsmål " +
+ listeningQuestion + ": " + answer.slice(0, 180) +
+        "\nGi kort og vennlig respons på norsk. " +
+    "Ved feil svar, forklar kort riktig svar. " +
+    (lastQuestion
+      ? "Ikke still flere spørsmål."
+      : "Still deretter ett nytt spørsmål om historien.");
+
+  try {
+
+    const reply = await askListeningBuddy(
+      "chat", instruction
+    );
+
+    if (currentSession !== sessionId || !reply) {
+      return;
+    }
+
+    listeningHistory.push({
+      role: "user",
+      content: answer
+    });
+
+    listeningHistory.push({
+      role: "assistant",
+      content: reply
+    });
+
+    el("listeningStatus").textContent =
+      "Buddy snakker ...";
+
+    el("listeningHint").textContent =
+      "Lytt godt.";
+
+spoken = await speak(
+  reply,
+  "nb",
+  { A1: 0.75, A2: 0.85, B1: 0.95 }[listeningLevel]
+);
+
+    if (currentSession !== sessionId) return;
+
+    if (lastQuestion) {
+
+      listeningPhase = "finished";
+
+el("replayButton").textContent =
+  "🔊 Hør historien en gang til";
+          
+      el("listeningProgress").textContent =
+        "3 av 3 spørsmål besvart";
+
+      el("listeningMicButton")
+        .classList.add("hidden");
+
+      el("listeningFinishButton")
+        .classList.remove("hidden");
+
+      el("listeningStatus").textContent =
+        "Bra jobbet!";
+
+      el("listeningHint").textContent =
+        "Du kan nå få tilbakemelding.";
+
+    } else {
+
+      listeningQuestion++;
+
+      el("listeningProgress").textContent =
+        "Spørsmål " + listeningQuestion +
+        " av " + LISTENING_QUESTIONS;
+
+      el("listeningStatus").textContent =
+        spoken ? "Din tur!" : "Lydfeil";
+
+      el("listeningHint").textContent =
+        spoken
+          ? "Trykk på mikrofonen og svar på norsk."
+          : "Kontroller lydinnstillingene.";
+
+    }
+
+  } catch (error) {
+
+    if (currentSession !== sessionId) return;
+
+    el("listeningStatus").textContent =
+      "Noe gikk galt";
+
+    el("listeningHint").textContent =
+      error.message;
+
+  } finally {
+
+    if (currentSession === sessionId) {
+
+      listeningBusy = false;
+
+      el("replayButton").disabled = false;
+
+el("listeningMicButton").disabled =
+  !spoken || listeningPhase !== "answer";
+
+      el("listeningFinishButton").disabled =
+        listeningPhase !== "finished";
+
+    }
+  }
+}
+
+async function finishListening() {
+
+  if (!listeningActive ||
+      listeningBusy ||
+      listeningPhase !== "finished") return;
+
+  const currentSession = sessionId;
+
+  listeningBusy = true;
+
+  el("listeningFinishButton").disabled = true;
+  el("replayButton").disabled = true;
+
+  el("listeningStatus").textContent =
+    "Buddy lager tilbakemelding ...";
+
+  el("listeningHint").textContent =
+    "Vent litt.";
+
+  try {
+
+    const feedback = await askListeningBuddy(
+      "finish"
+    );
+
+    if (currentSession !== sessionId || !feedback) {
+      return;
+    }
+
+    el("listeningStatus").textContent =
+      "Tilbakemelding";
+
+    el("listeningHint").textContent =
+      "Lytt til tilbakemeldingen.";
+
+    const spoken = await speakFeedback(feedback);
+
+    if (currentSession !== sessionId) return;
+
+    if (!spoken) {
+      throw new Error(
+        "Lydfeil. Prøv igjen."
+      );
+    }
+
+    listeningActive = false;
+    listeningPhase = "completed";
+
+    el("listeningFinishButton")
+      .classList.add("hidden");
+
+    el("replayButton")
+      .classList.add("hidden");
+
+    el("listeningProgress").textContent =
+      "Øvelsen er fullført!";
+
+    el("listeningStatus").textContent =
+      "Bra jobbet!";
+
+    el("listeningHint").textContent =
+      "Takk for at du øvde med Norsk Buddy.";
+
+    listeningStory = "";
+    listeningHistory = [];
+
+  } catch (error) {
+
+    if (currentSession !== sessionId) return;
+
+    el("listeningStatus").textContent =
+      "Noe gikk galt";
+
+    el("listeningHint").textContent =
+      error.message;
+
+  } finally {
+
+    if (currentSession === sessionId) {
+
+      listeningBusy = false;
+
+      el("listeningFinishButton").disabled =
+        listeningPhase !== "finished";
+
+      el("replayButton").disabled =
+        listeningPhase !== "finished";
+
+    }
+  }
+}
+      
+function openListeningMenu() {
+  stopSession();
+  showScreen("listeningMenuScreen");
+}
       
 function comingSoon() {
   alert("Denne øvelsen kommer snart!");
@@ -741,7 +1547,15 @@ function endConversation(showMessage = true) {
 }
 
 function stopSession() {
+  listeningActive = false;
+  listeningBusy = false;
+  listeningPhase = "idle";
+  listeningStory = "";
+  listeningHistory = [];
+  listeningQuestion = 0;
 
+  el("listeningMicButton")
+    .classList.remove("listening");
   sessionId++;
   active = false;
   busy = false;
