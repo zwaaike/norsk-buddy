@@ -333,7 +333,7 @@ footer {
 
 </section>
 
-<footer>Norsk Buddy · Pilot 0.7.2</footer>
+<footer>Norsk Buddy · Pilot 0.7.3</footer>
 
 </div>
 
@@ -421,6 +421,18 @@ function logout() {
   showScreen("loginScreen");
 }
 
+let activeSpeechComplete = null;
+
+function stopCurrentSpeech() {
+  if (activeSpeechComplete) {
+    activeSpeechComplete(false);
+  }
+
+  if (window.speechSynthesis) {
+    speechSynthesis.cancel();
+  }
+}
+
 function speak(text, language = "nb", rate = null) {
   const currentSession = sessionId;
       return new Promise(resolve => {
@@ -473,12 +485,19 @@ if (language === "nl" && preferredDutchVoice) {
 
     let settled = false;
 
-    const complete = result => {
-      if (settled) return;
-      settled = true;
-      clearTimeout(watchdog);
-      resolve(result);
-    };
+const complete = result => {
+  if (settled) return;
+  settled = true;
+  clearTimeout(watchdog);
+
+  if (activeSpeechComplete === complete) {
+    activeSpeechComplete = null;
+  }
+
+  resolve(result);
+};
+
+activeSpeechComplete = complete;
 
 const watchdog = setTimeout(() => {
 
@@ -673,7 +692,16 @@ el("replayButton").textContent =
   }
 }
 
+let replayPlaying = false;
+let replayStopped = false;
+
 async function replayStory() {
+
+  if (replayPlaying) {
+    replayStopped = true;
+    stopCurrentSpeech();
+    return;
+  }
 
   if (!listeningActive ||
       listeningBusy ||
@@ -681,14 +709,17 @@ async function replayStory() {
       recognition ||
       !listeningStory) return;
 
-  const currentSession = sessionId;
+ const currentSession = sessionId;
 
-  listeningBusy = true;
+listeningBusy = true;
+replayPlaying = true;
+replayStopped = false;
 
-  el("replayButton").disabled = true;
-  el("questionButton").disabled = true;
-  el("listeningMicButton").disabled = true;
-  el("listeningFinishButton").disabled = true;
+el("replayButton").disabled = false;
+el("replayButton").textContent = "⏹ Stopp";
+el("questionButton").disabled = true;
+el("listeningMicButton").disabled = true;
+el("listeningFinishButton").disabled = true;
 
   el("listeningStatus").textContent =
     "Buddy snakker ...";
@@ -698,8 +729,8 @@ async function replayStory() {
 
   const rates = {
     A1: 0.65,
-    A2: 0.85,
-    B1: 0.95
+    A2: 0.75,
+    B1: 0.85
   };
 
   let spoken = await speak(
@@ -710,7 +741,8 @@ async function replayStory() {
 
   if (currentSession !== sessionId) return;
 
-  if (spoken && listeningPhase === "answer") {
+if (spoken && !replayStopped &&
+    listeningPhase === "answer") {
 
     const lastReply =
       listeningHistory[listeningHistory.length - 1];
@@ -732,9 +764,20 @@ async function replayStory() {
 
   if (currentSession !== sessionId) return;
 
-  listeningBusy = false;
+listeningBusy = false;
+replayPlaying = false;
 
-  el("replayButton").disabled = false;
+if (replayStopped) {
+  spoken = true;
+}
+
+replayStopped = false;
+
+el("replayButton").disabled = false;
+el("replayButton").textContent =
+  listeningPhase === "answer"
+    ? "🔊 Hør historien og spørsmålet igjen"
+    : "🔊 Hør historien en gang til";
 
 el("questionButton").disabled =
   !spoken || listeningPhase !== "story";
@@ -788,9 +831,9 @@ async function nextListeningQuestion() {
 
   const currentSession = sessionId;
 let spoken = false;
-  listeningBusy = true;
+listeningBusy = true;
 
-  el("replayButton").disabled = true;
+el("replayButton").disabled = true;
   el("questionButton").disabled = true;
 
   el("listeningStatus").textContent =
@@ -837,7 +880,7 @@ el("replayButton").textContent =
 spoken = await speak(
   question,
   "nb",
-  { A1: 0.65, A2: 0.85, B1: 0.95 }[listeningLevel]
+  { A1: 0.65, A2: 0.75, B1: 0.85 }[listeningLevel]
 );
 
     if (currentSession !== sessionId) return;
@@ -1062,7 +1105,7 @@ let spoken = false;
 spoken = await speak(
   reply,
   "nb",
-  { A1: 0.65, A2: 0.85, B1: 0.95 }[listeningLevel]
+  { A1: 0.65, A2: 0.75, B1: 0.85 }[listeningLevel]
 );
 
     if (currentSession !== sessionId) return;
@@ -1564,6 +1607,12 @@ function endConversation(showMessage = true) {
 function stopSession() {
   listeningActive = false;
   listeningBusy = false;
+
+  replayPlaying = false;
+  replayStopped = false;
+
+  el("replayButton").textContent =
+    "🔊 Hør historien en gang til";
   listeningPhase = "idle";
   listeningStory = "";
   listeningHistory = [];
@@ -1589,9 +1638,7 @@ function stopSession() {
     recognition = null;
   }
 
-  if (window.speechSynthesis) {
-    speechSynthesis.cancel();
-  }
+stopCurrentSpeech();
 
   history = [];
 
