@@ -333,7 +333,7 @@ footer {
 
 </section>
 
-<footer>Norsk Buddy · Pilot 0.7</footer>
+<footer>Norsk Buddy · Pilot 0.7.1</footer>
 
 </div>
 
@@ -682,7 +682,7 @@ async function replayStory() {
     "Lytt godt til historien.";
 
   const rates = {
-    A1: 0.75,
+    A1: 0.65,
     A2: 0.85,
     B1: 0.95
   };
@@ -822,7 +822,7 @@ el("replayButton").textContent =
 spoken = await speak(
   question,
   "nb",
-  { A1: 0.75, A2: 0.85, B1: 0.95 }[listeningLevel]
+  { A1: 0.65, A2: 0.85, B1: 0.95 }[listeningLevel]
 );
 
     if (currentSession !== sessionId) return;
@@ -1047,7 +1047,7 @@ let spoken = false;
 spoken = await speak(
   reply,
   "nb",
-  { A1: 0.75, A2: 0.85, B1: 0.95 }[listeningLevel]
+  { A1: 0.65, A2: 0.85, B1: 0.95 }[listeningLevel]
 );
 
     if (currentSession !== sessionId) return;
